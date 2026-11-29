@@ -1,6 +1,6 @@
 """Text cleaning + NLTK helpers. clean_text() must match the training code."""
 import re
-
+import zipfile
 import nltk
 import streamlit as st
 from nltk.stem import WordNetLemmatizer
@@ -31,16 +31,28 @@ def _installed(path):
 
 @st.cache_resource
 def get_missing_data():
-    """Data is bundled in /nltk_data. Download only if something is missing."""
+    """Verify and extract bundled NLTK datasets."""
+
     missing = []
+
     for name, path in NLTK_DATA.items():
-        if not _installed(path):
-            try:
-                nltk.download(name, download_dir=str(NLTK_DIR), quiet=True)
-            except Exception:
-                pass
-        if not _installed(path):
+        archive = NLTK_DIR / (path + ".zip")
+        resource = NLTK_DIR / path
+
+        try:
+            if archive.is_file() and not resource.is_dir():
+                destination = NLTK_DIR / resource.relative_to(NLTK_DIR).parent
+
+                with zipfile.ZipFile(archive, "r") as zf:
+                    zf.extractall(destination)
+
+            if not _installed(path):
+                missing.append(name)
+
+        except (OSError, zipfile.BadZipFile) as error:
+            print(f"NLTK error for {name}: {error}")
             missing.append(name)
+
     return missing
 
 
