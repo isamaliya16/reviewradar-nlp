@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Live App](https://img.shields.io/badge/🚀%20LIVE%20APP-Open%20on%20Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://reviewradar-nlp.streamlit.app/)
+[![Live App](https://img.shields.io/badge/🚀%20LIVE%20APP-Open%20on%20Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://https://reviewradarrr.streamlit.app/)
 
 **🔗 Live Streamlit URL:** https://reviewradar-nlp.streamlit.app/ 
 
