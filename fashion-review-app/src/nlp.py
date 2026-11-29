@@ -1,6 +1,8 @@
 """Text cleaning + NLTK helpers. clean_text() must match the training code."""
 import re
 import zipfile
+from pathlib import Path
+
 import nltk
 import streamlit as st
 from nltk.stem import WordNetLemmatizer
@@ -8,9 +10,14 @@ from nltk.tokenize import word_tokenize
 
 from src.config import NLTK_DIR
 
-nltk.data.path.insert(0, str(NLTK_DIR))
+# Use a private directory owned by the Streamlit process.
+PRIVATE_NLTK_DIR = Path.home() / ".cache" / "reviewradar_nltk_data"
+PRIVATE_NLTK_DIR.mkdir(parents=True, exist_ok=True)
+PRIVATE_NLTK_DIR.chmod(0o700)
 
-# NLTK package name -> folder where NLTK looks for it
+# NLTK must only search this private directory.
+nltk.data.path = [str(PRIVATE_NLTK_DIR)]
+
 NLTK_DATA = {
     "stopwords": "corpora/stopwords",
     "wordnet": "corpora/wordnet",
@@ -20,28 +27,30 @@ NLTK_DATA = {
 
 
 def _installed(path):
-    for candidate in (path, path + ".zip"):
-        try:
-            nltk.data.find(candidate)
-            return True
-        except LookupError:
-            pass
-    return False
+    try:
+        nltk.data.find(path)
+        return True
+    except LookupError:
+        return False
 
 
-@st.cache_resource
 def get_missing_data():
-    """Verify and extract bundled NLTK datasets."""
+    """Copy bundled NLTK datasets into a private directory."""
 
     missing = []
 
     for name, path in NLTK_DATA.items():
         archive = NLTK_DIR / (path + ".zip")
-        resource = NLTK_DIR / path
+        resource = PRIVATE_NLTK_DIR / path
+        destination = resource.parent
 
         try:
-            if archive.is_file() and not resource.is_dir():
-                destination = NLTK_DIR / resource.relative_to(NLTK_DIR).parent
+            if not resource.is_dir():
+                if not archive.is_file():
+                    missing.append(name)
+                    continue
+
+                destination.mkdir(parents=True, exist_ok=True)
 
                 with zipfile.ZipFile(archive, "r") as zf:
                     zf.extractall(destination)
@@ -54,6 +63,7 @@ def get_missing_data():
             missing.append(name)
 
     return missing
+
 
 
 @st.cache_resource
