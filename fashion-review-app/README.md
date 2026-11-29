@@ -57,5 +57,6 @@ streamlit run app.py
 - **Keep `scikit-learn==1.5.2`.** The saved model was trained with that version; newer versions cannot load it.
 - `clean_text()` in `src/nlp.py` must stay identical to the training code, or predictions will drift.
 - Batch scoring is capped at 3,000 reviews (`MAX_BATCH_ROWS` in `src/config.py`) to stay fast on free hosting.
+- If the app shows `LookupError ... stopwords`, the `nltk_data` folder was not pushed to GitHub (often a `.gitignore` rule). Check with `git check-ignore -v fashion-review-app/nltk_data/corpora/stopwords/english` and `git ls-files | grep nltk_data`. The app also downloads missing NLTK data automatically as a fallback.
 - NLTK data is committed as plain files (no `.zip`), so git and Streamlit scan everything normally. Do not let git convert line endings in `nltk_data/` (`.gitattributes` handles this).
 - All paths are built from `BASE_DIR` in `src/config.py`, so the app works from any working directory.
