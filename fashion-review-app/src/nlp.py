@@ -1,5 +1,7 @@
 """Text cleaning + NLTK helpers. clean_text() must match the training code."""
+
 import re
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -10,12 +12,13 @@ from nltk.tokenize import word_tokenize
 
 from src.config import NLTK_DIR
 
-# Use a private directory owned by the Streamlit process.
-PRIVATE_NLTK_DIR = Path.home() / ".cache" / "reviewradar_nltk_data"
-PRIVATE_NLTK_DIR.mkdir(parents=True, exist_ok=True)
+# Create a private directory owned by the current process.
+PRIVATE_NLTK_DIR = Path(
+    tempfile.mkdtemp(prefix="reviewradar_nltk_")
+)
 PRIVATE_NLTK_DIR.chmod(0o700)
 
-# NLTK must only search this private directory.
+# Use only this directory for NLTK resources.
 nltk.data.path = [str(PRIVATE_NLTK_DIR)]
 
 NLTK_DATA = {
@@ -24,6 +27,7 @@ NLTK_DATA = {
     "punkt_tab": "tokenizers/punkt_tab",
     "averaged_perceptron_tagger_eng": "taggers/averaged_perceptron_tagger_eng",
 }
+
 
 
 def _installed(path):
