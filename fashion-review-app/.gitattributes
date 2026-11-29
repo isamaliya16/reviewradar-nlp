@@ -1,0 +1,4 @@
+# WordNet files use byte offsets: git must never change their line endings (CRLF would break them)
+nltk_data/** -text
+*.pkl binary
+*.png binary

@@ -18,7 +18,8 @@
 @keyframes shine    { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 
 /* ---------- page background (slowly moving colour glow) ---------- */
-.stApp { isolation: isolate; }
+:root { color-scheme: light; }
+.stApp { isolation: isolate; background: var(--blush); color: var(--slate); }  /* fallback if config.toml is not found */
 .stApp::before {
   content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
   background:

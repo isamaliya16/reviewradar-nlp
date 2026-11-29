@@ -1,81 +1,21 @@
-"""Text cleaning + NLTK helpers. clean_text() must match the training code."""
+"""Text cleaning + POS helpers. clean_text() must match the training code.
 
+NLTK data is bundled (unzipped) in /nltk_data, so nothing is downloaded at runtime.
+"""
 import re
-import tempfile
-import zipfile
-from pathlib import Path
 
 import nltk
-import streamlit as st
+from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
 
 from src.config import NLTK_DIR
 
-# Create a private directory owned by the current process.
-PRIVATE_NLTK_DIR = Path(
-    tempfile.mkdtemp(prefix="reviewradar_nltk_")
-)
-PRIVATE_NLTK_DIR.chmod(0o700)
+nltk.data.path.insert(0, str(NLTK_DIR))
 
-# Use only this directory for NLTK resources.
-nltk.data.path = [str(PRIVATE_NLTK_DIR)]
-
-NLTK_DATA = {
-    "stopwords": "corpora/stopwords",
-    "wordnet": "corpora/wordnet",
-    "punkt_tab": "tokenizers/punkt_tab",
-    "averaged_perceptron_tagger_eng": "taggers/averaged_perceptron_tagger_eng",
-}
-
-
-
-def _installed(path):
-    try:
-        nltk.data.find(path)
-        return True
-    except LookupError:
-        return False
-
-
-def get_missing_data():
-    """Copy bundled NLTK datasets into a private directory."""
-
-    missing = []
-
-    for name, path in NLTK_DATA.items():
-        archive = NLTK_DIR / (path + ".zip")
-        resource = PRIVATE_NLTK_DIR / path
-        destination = resource.parent
-
-        try:
-            if not resource.is_dir():
-                if not archive.is_file():
-                    missing.append(name)
-                    continue
-
-                destination.mkdir(parents=True, exist_ok=True)
-
-                with zipfile.ZipFile(archive, "r") as zf:
-                    zf.extractall(destination)
-
-            if not _installed(path):
-                missing.append(name)
-
-        except (OSError, zipfile.BadZipFile) as error:
-            print(f"NLTK error for {name}: {error}")
-            missing.append(name)
-
-    return missing
-
-
-
-@st.cache_resource
-def get_cleaners():
-    from nltk.corpus import stopwords
-
-    words = set(stopwords.words("english")) - {"not", "no", "nor"}  # keep negations
-    return words, WordNetLemmatizer()
+STOP_WORDS = set(stopwords.words("english")) - {"not", "no", "nor"}  # keep negations
+LEMMATIZER = WordNetLemmatizer()
+LEMMATIZER.lemmatize("test")  # load WordNet once, now, instead of on the first request
 
 
 def expand_not(text):
@@ -86,11 +26,10 @@ def expand_not(text):
 
 
 def clean_text(text):
-    stop_words, lemmatizer = get_cleaners()
     text = expand_not(str(text).lower())
     text = re.sub(r"[^a-z\s]", " ", text)
-    words = [w for w in word_tokenize(text) if w not in stop_words]
-    return " ".join(lemmatizer.lemmatize(w) for w in words)
+    words = [w for w in word_tokenize(text) if w not in STOP_WORDS]
+    return " ".join(LEMMATIZER.lemmatize(w) for w in words)
 
 
 def get_phrases(text):
