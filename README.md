@@ -30,18 +30,6 @@
 
 <br>
 
-## 🖥️ App Preview
-
-<div align="center">
-
-<img src="outputs/streamlit_positive.png" alt="Streamlit app preview" width="780"/>
-
-*The Streamlit app: review title, review text, example buttons, threshold slider and Analyse button.*
-
-</div>
-
-<br>
-
 ## 🎬 Video Walkthrough
 
 <div align="center">
@@ -306,32 +294,6 @@ The heuristic and VADER need no training and are easy to explain, but they ignor
 <br>
 
 ---
-
-## 📸 App Screenshots
-
-<table>
-<tr>
-<td align="center" width="50%">
-<img src="outputs/streamlit_positive.png" alt="Positive review" width="100%"/>
-<br><sub><b>Positive review</b> – customer would recommend ✅</sub>
-</td>
-<td align="center" width="50%">
-<img src="outputs/streamlit_negative.png" alt="Negative review" width="100%"/>
-<br><sub><b>Negative review</b> – "Send to quality team" warning</sub>
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-<img src="outputs/streamlit_mixed.png" alt="Mixed review" width="100%"/>
-<br><sub><b>Mixed review</b> – "lovely colour but runs very small"</sub>
-</td>
-<td align="center" width="50%">
-<img src="outputs/streamlit_empty.png" alt="Empty input" width="100%"/>
-<br><sub><b>Empty input</b> – "Please enter a review"</sub>
-</td>
-</tr>
-</table>
-
 ### 🛡️ App Features
 - Review title and review text inputs with an **Analyse** button
 - Result message, **probability of recommending** (metric + progress bar)
